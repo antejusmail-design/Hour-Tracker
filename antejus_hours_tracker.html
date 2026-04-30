@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --card: #141414;
+    --border: #222;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #555;
+    --green: #39ff8f;
+    --red: #ff3939;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .header .sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .clock-display {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .time-now {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .date-now {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .status-in { background: var(--green); color: #000; }
+  .status-out { background: var(--muted); color: var(--text); }
+
+  .clocked-since {
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 8px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    margin-bottom: 10px;
+  }
+
+  .btn-in { background: var(--green); color: #000; }
+  .btn-in:hover { filter: brightness(1.1); }
+  .btn-out { background: var(--accent2); color: #fff; }
+  .btn-out:hover { filter: brightness(1.1); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 10px;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .note-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 12px;
+    resize: none;
+    margin-bottom: 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .note-input:focus { border-color: var(--accent); }
+  .note-input::placeholder { color: var(--muted); }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.orange { color: var(--accent2); }
+
+  .stat-sub {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .week-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .week-hours {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .session-row {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 11px;
+  }
+
+  .session-row:last-child { border-bottom: none; }
+
+  .session-date {
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+
+  .session-times {
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .session-note {
+    color: var(--accent2);
+    font-size: 10px;
+    font-style: italic;
+  }
+
+  .session-hrs {
+    float: right;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232, 255, 71, 0.05);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .monthly-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  .monthly-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .monthly-hrs { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--accent); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #000;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; }
+
+  .chevron { transition: transform 0.2s; display: inline-block; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .delete-btn {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 4px;
+    margin-left: 8px;
+  }
+  .delete-btn:hover { color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ANTEJUS HQ</h1>
+  <div class="sub">Hours Tracker — The Grind Don't Stop</div>
+</div>
+
+<div class="clock-display">
+  <div class="time-now" id="timeNow">--:--:--</div>
+  <div class="date-now" id="dateNow">---</div>
+  <div id="statusBadge" class="status-badge status-out">Not Clocked In</div>
+  <div id="clockedSince" class="clocked-since" style="display:none"></div>
+</div>
+
+<div id="clockInSection">
+  <button class="btn btn-in" onclick="clockIn()">▶ CLOCK IN</button>
+</div>
+
+<div id="clockOutSection" style="display:none">
+  <textarea class="note-input" id="noteInput" rows="3" placeholder="What are you working on today? Site visit, material pickup, admin..."></textarea>
+  <button class="btn btn-out" onclick="clockOut()">■ CLOCK OUT + SAVE</button>
+</div>
+
+<div class="section-label">— Overview</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">This Week</div>
+    <div class="stat-value" id="statWeek">0.0</div>
+    <div class="stat-sub">hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">This Month</div>
+    <div class="stat-value green" id="statMonth">0.0</div>
+    <div class="stat-sub">hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">This Year</div>
+    <div class="stat-value orange" id="statYear">0.0</div>
+    <div class="stat-sub">hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Sessions</div>
+    <div class="stat-value" id="statSessions">0</div>
+    <div class="stat-sub">logged</div>
+  </div>
+</div>
+
+<div class="tab-row">
+  <button class="tab active" onclick="switchTab('weekly')" id="tab-weekly">Weekly</button>
+  <button class="tab" onclick="switchTab('monthly')" id="tab-monthly">Monthly</button>
+  <button class="tab" onclick="switchTab('all')" id="tab-all">All Time</button>
+</div>
+
+<div id="view-weekly"></div>
+<div id="view-monthly" style="display:none"></div>
+<div id="view-all" style="display:none"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let data = { sessions: [], clockedIn: null };
+let currentTab = 'weekly';
+let clockInterval;
+let expandedWeeks = {};
+
+async function loadData() {
+  try {
+    const result = await window.storage.get('hours-tracker-v1');
+    if (result) data = JSON.parse(result.value);
+  } catch(e) { /* first run */ }
+  render();
+}
+
+async function saveData() {
+  try {
+    await window.storage.set('hours-tracker-v1', JSON.stringify(data));
+  } catch(e) { showToast('Save failed'); }
+}
+
+function getWeekKey(dateStr) {
+  const d = new Date(dateStr);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(d.setDate(diff));
+  return mon.toISOString().slice(0, 10);
+}
+
+function getMonthKey(dateStr) {
+  return dateStr.slice(0, 7);
+}
+
+function formatWeekLabel(weekKey) {
+  const start = new Date(weekKey + 'T12:00:00');
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const opts = { month: 'short', day: 'numeric' };
+  return `Week of ${start.toLocaleDateString('en-CA', opts)} – ${end.toLocaleDateString('en-CA', opts)}`;
+}
+
+function formatMonthLabel(monthKey) {
+  const [y, m] = monthKey.split('-');
+  return new Date(y, m - 1).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
+}
+
+function clockIn() {
+  if (data.clockedIn) return;
+  data.clockedIn = new Date().toISOString();
+  saveData();
+  render();
+  showToast('Clocked in ✓');
+}
+
+function clockOut() {
+  if (!data.clockedIn) return;
+  const now = new Date();
+  const start = new Date(data.clockedIn);
+  const hours = Math.round((now - start) / 36000) / 100;
+  const note = document.getElementById('noteInput').value.trim() || 'No note';
+  const session = {
+    id: Date.now(),
+    date: now.toISOString().slice(0, 10),
+    clockIn: start.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' }),
+    clockOut: now.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' }),
+    hours,
+    note
+  };
+  data.sessions.push(session);
+  data.clockedIn = null;
+  document.getElementById('noteInput').value = '';
+  saveData();
+  render();
+  showToast(`${hours}h saved ✓`);
+}
+
+function deleteSession(id) {
+  data.sessions = data.sessions.filter(s => s.id !== id);
+  saveData();
+  render();
+  showToast('Session removed');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['weekly','monthly','all'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('view-' + t).style.display = t === tab ? '' : 'none';
+  });
+  renderViews();
+}
+
+function render() {
+  updateClock();
+  updateStatus();
+  updateStats();
+  renderViews();
+}
+
+function updateStatus() {
+  const badge = document.getElementById('statusBadge');
+  const since = document.getElementById('clockedSince');
+  const inSec = document.getElementById('clockInSection');
+  const outSec = document.getElementById('clockOutSection');
+
+  if (data.clockedIn) {
+    badge.className = 'status-badge status-in';
+    badge.textContent = 'Clocked In';
+    const start = new Date(data.clockedIn);
+    since.textContent = `Since ${start.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' })}`;
+    since.style.display = '';
+    inSec.style.display = 'none';
+    outSec.style.display = '';
+  } else {
+    badge.className = 'status-badge status-out';
+    badge.textContent = 'Not Clocked In';
+    since.style.display = 'none';
+    inSec.style.display = '';
+    outSec.style.display = 'none';
+  }
+}
+
+function updateStats() {
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const weekKey = getWeekKey(todayStr);
+  const monthKey = todayStr.slice(0, 7);
+  const yearKey = todayStr.slice(0, 4);
+
+  let week = 0, month = 0, year = 0;
+  data.sessions.forEach(s => {
+    if (getWeekKey(s.date) === weekKey) week += s.hours;
+    if (s.date.slice(0, 7) === monthKey) month += s.hours;
+    if (s.date.slice(0, 4) === yearKey) year += s.hours;
+  });
+
+  document.getElementById('statWeek').textContent = week.toFixed(1);
+  document.getElementById('statMonth').textContent = month.toFixed(1);
+  document.getElementById('statYear').textContent = year.toFixed(1);
+  document.getElementById('statSessions').textContent = data.sessions.length;
+}
+
+function renderViews() {
+  renderWeekly();
+  renderMonthly();
+  renderAll();
+}
+
+function renderWeekly() {
+  const el = document.getElementById('view-weekly');
+  if (!data.sessions.length) {
+    el.innerHTML = '<div class="empty-state">No sessions yet.<br>Clock in to start tracking.</div>';
+    return;
+  }
+
+  const groups = {};
+  data.sessions.forEach(s => {
+    const wk = getWeekKey(s.date);
+    if (!groups[wk]) groups[wk] = [];
+    groups[wk].push(s);
+  });
+
+  const sorted = Object.keys(groups).sort().reverse();
+  el.innerHTML = sorted.map(wk => {
+    const sessions = groups[wk].sort((a,b) => b.date.localeCompare(a.date));
+    const total = sessions.reduce((acc, s) => acc + s.hours, 0);
+    const isOpen = expandedWeeks[wk] !== false;
+    const rows = isOpen ? sessions.map(s => `
+      <div class="session-row">
+        <div class="session-date">${s.date}
+          <button class="delete-btn" onclick="deleteSession(${s.id})">✕</button>
+        </div>
+        <div class="session-times">
+          <span class="session-hrs">${s.hours.toFixed(2)}h</span>
+          ${s.clockIn} → ${s.clockOut}
+        </div>
+        <div class="session-note">${s.note}</div>
+      </div>
+    `).join('') : '';
+    return `
+      <div class="week-card">
+        <div class="week-header" onclick="toggleWeek('${wk}')">
+          <div>
+            <div class="week-title">${formatWeekLabel(wk)}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px">${sessions.length} session${sessions.length !== 1 ? 's' : ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="week-hours">${total.toFixed(1)}h</div>
+            <span class="chevron ${isOpen ? 'open' : ''}">▾</span>
+          </div>
+        </div>
+        ${rows}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleWeek(wk) {
+  expandedWeeks[wk] = expandedWeeks[wk] === false ? true : false;
+  renderWeekly();
+}
+
+function renderMonthly() {
+  const el = document.getElementById('view-monthly');
+  if (!data.sessions.length) {
+    el.innerHTML = '<div class="empty-state">No sessions yet.</div>';
+    return;
+  }
+  const groups = {};
+  data.sessions.forEach(s => {
+    const mk = getMonthKey(s.date);
+    if (!groups[mk]) groups[mk] = 0;
+    groups[mk] += s.hours;
+  });
+  const sorted = Object.keys(groups).sort().reverse();
+  el.innerHTML = sorted.map(mk => `
+    <div class="monthly-row">
+      <div class="monthly-name">${formatMonthLabel(mk)}</div>
+      <div class="monthly-hrs">${groups[mk].toFixed(1)}h</div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  const el = document.getElementById('view-all');
+  if (!data.sessions.length) {
+    el.innerHTML = '<div class="empty-state">No sessions yet.</div>';
+    return;
+  }
+  const sorted = [...data.sessions].sort((a,b) => b.date.localeCompare(a.date));
+  const total = sorted.reduce((acc, s) => acc + s.hours, 0);
+  el.innerHTML = `
+    <div style="text-align:right;margin-bottom:12px;font-size:11px;color:var(--muted)">
+      All time: <span style="color:var(--accent);font-weight:700">${total.toFixed(1)}h</span>
+    </div>
+    ${sorted.map(s => `
+      <div class="session-row" style="background:var(--card);border:1px solid var(--border);border-radius:4px;margin-bottom:6px">
+        <div class="session-date">${s.date}
+          <button class="delete-btn" onclick="deleteSession(${s.id})">✕</button>
+        </div>
+        <div class="session-times">
+          <span class="session-hrs">${s.hours.toFixed(2)}h</span>
+          ${s.clockIn} → ${s.clockOut}
+        </div>
+        <div class="session-note">${s.note}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('timeNow').textContent = now.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('dateNow').textContent = now.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+setInterval(() => { updateClock(); if (data.clockedIn) updateStatus(); }, 1000);
+loadData();
+</script>
+</body>
+</html>
